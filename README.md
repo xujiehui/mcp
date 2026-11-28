@@ -7,6 +7,7 @@
 | 工具 | 功能 | 连接方式 | 文档 |
 | --- | --- | --- | --- |
 | [Moonvy MCP](servers/moonvy/) | 读取月维设计稿、样式、变量、截图和素材，支持组件映射与版本差异 | stdio、Streamable HTTP | [安装与使用](servers/moonvy/README.md) |
+| [蓝湖 MCP](servers/lanhu/) | 读取蓝湖设计稿、源样式、Token、截图和素材，支持本机组件映射与快照差异 | stdio、Streamable HTTP | [安装与使用](servers/lanhu/README.md) |
 
 ## 目录结构
 
@@ -17,6 +18,7 @@
 ├── LICENSE
 ├── .github/workflows/        # 各工具的 CI
 └── servers/
+    ├── lanhu/                 # 蓝湖 MCP（独立安装，见对应 README）
     └── moonvy/
         ├── README.md         # 安装、连接和使用
         ├── package.json

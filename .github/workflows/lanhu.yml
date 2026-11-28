@@ -1,0 +1,41 @@
+name: Lanhu MCP CI
+
+on:
+  push:
+    paths:
+      - 'servers/lanhu/**'
+      - '.github/workflows/lanhu.yml'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - 'servers/lanhu/**'
+      - '.github/workflows/lanhu.yml'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servers/lanhu
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: servers/lanhu/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: node dist/cli.js --version
+      - run: node dist/cli.js --help
+      - run: npm pack --dry-run --ignore-scripts
