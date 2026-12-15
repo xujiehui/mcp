@@ -19,7 +19,7 @@ async function main() {
     help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   if (values.help) {
-    console.log('wecom-doc-mcp [--transport stdio|http]\nwecom-doc-mcp login [--url https://doc.weixin.qq.com/doc/...]\nHTTP: http://127.0.0.1:3336/mcp (WECOM_DOC_PORT 可覆盖)\n先运行 npx playwright install chromium，再运行 login 手动扫码登录。\n环境变量说明见 .env.example。'); return;
+    console.log('wecom-doc-mcp [--transport stdio|http]\nwecom-doc-mcp login [--url https://doc.weixin.qq.com/doc/...]\nHTTP: http://127.0.0.1:3337/mcp (WECOM_DOC_PORT 可覆盖)\n先运行 npx playwright install chromium，再运行 login 手动扫码登录。\n环境变量说明见 .env.example。'); return;
   }
   if (values.version) { console.log(VERSION); return; }
   if (positionals.length > 1 || (positionals.length && positionals[0] !== 'login') || !['stdio', 'http'].includes(values.transport!))

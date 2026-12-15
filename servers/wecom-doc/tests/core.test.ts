@@ -41,8 +41,9 @@ describe('snapshots and public input boundaries', () => {
     expect(() => documentUrl('https://doc.weixin.qq.com/sheet/fixture')).toThrow(expect.objectContaining({ code: 'UNSUPPORTED_DOCUMENT_TYPE' }));
   });
   it('uses independent profile defaults and rejects malformed configuration', () => {
-    expect(loadConfig({})).toMatchObject({ port: 3336, headless: true, noSandbox: false, timeoutMs: 60000 });
+    expect(loadConfig({})).toMatchObject({ port: 3337, headless: true, noSandbox: false, timeoutMs: 60000 });
     expect(loadConfig({}).profileDir).toContain('.wecom-doc-mcp');
+    expect(loadConfig({ WECOM_DOC_PORT: '4337' }).port).toBe(4337);
     for (const env of [{ WECOM_DOC_PORT: '0' }, { WECOM_DOC_PORT: '0x10' }, { WECOM_DOC_HEADLESS: 'yes' }, { WECOM_DOC_TIMEOUT_MS: 'NaN' }, { WECOM_DOC_PROFILE_DIR: './daily-chrome' }]) expect(() => loadConfig(env)).toThrow();
   });
 });

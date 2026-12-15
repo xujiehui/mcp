@@ -30,7 +30,7 @@ npm run login
 | 环境变量 |默认值 / 作用 |
 | --- | --- |
 | `WECOM_DOC_PROFILE_DIR` | `~/.wecom-doc-mcp/profile`，绝对路径，专用于本服务 |
-| `WECOM_DOC_PORT` | `3336`，HTTP 端口 |
+| `WECOM_DOC_PORT` | `3337`，HTTP 端口 |
 | `WECOM_DOC_HEADLESS` | `true`，服务读取时隐藏浏览器；login 始终可见 |
 | `WECOM_DOC_TIMEOUT_MS` | `60000`，每次读取超时，范围 1000–300000 毫秒 |
 | `WECOM_DOC_BROWSER_EXECUTABLE` | 可选，已安装 Chrome/Chromium 的绝对路径 |
@@ -77,7 +77,7 @@ npm start -- --transport http
 {
   "mcpServers": {
     "wecom-doc": {
-      "url": "http://127.0.0.1:3336/mcp"
+      "url": "http://127.0.0.1:3337/mcp"
     }
   }
 }
@@ -85,7 +85,7 @@ npm start -- --transport http
 
 HTTP 仅监听 `127.0.0.1`，验证 Host 与浏览器 Origin，使用无状态 POST JSON，不提供旧式 SSE。不同客户端的配置格式可能不同，以其 Streamable HTTP 配置要求为准。
 
-蓝湖与企业微信文档默认均使用 `3336`；同时运行本机 HTTP 时，为其中一个服务修改 `WECOM_DOC_PORT`（如 `3337`），并同步修改客户端 URL。stdio 和独立托管容器不受此端口冲突影响。
+企业微信文档默认使用 `3337`，蓝湖默认使用 `3336`，可同时运行本机 HTTP。已有配置若显式设置了 `WECOM_DOC_PORT=3336`，请改为 `3337`，并同步修改客户端 URL；自定义环境变量仍优先于默认值。
 
 ### 托管台
 

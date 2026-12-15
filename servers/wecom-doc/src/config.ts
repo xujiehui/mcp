@@ -27,7 +27,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!isAbsolute(profileDir) || (executablePath && !isAbsolute(executablePath)) || (controlSocket && !isAbsolute(controlSocket)))
     throw new WecomError('CONFIG_ERROR', '浏览器目录和可执行文件须使用绝对路径。');
   return {
-    profileDir, executablePath, controlSocket, port: integer('WECOM_DOC_PORT', 3336, 1, 65535),
+    profileDir, executablePath, controlSocket, port: integer('WECOM_DOC_PORT', 3337, 1, 65535),
     timeoutMs: integer('WECOM_DOC_TIMEOUT_MS', 60000, 1000, 300000),
     headless: boolean('WECOM_DOC_HEADLESS', true), noSandbox: boolean('WECOM_DOC_NO_SANDBOX', false),
   };
