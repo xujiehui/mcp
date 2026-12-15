@@ -21,6 +21,8 @@ function stdio(script: string) {
       ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}),
       ...(process.env.FONTCONFIG_FILE ? { FONTCONFIG_FILE: process.env.FONTCONFIG_FILE } : {}),
       ...(process.env.WECOM_DOC_BROWSER_EXECUTABLE ? { WECOM_DOC_BROWSER_EXECUTABLE: process.env.WECOM_DOC_BROWSER_EXECUTABLE } : {}),
+      ...(process.env.PLAYWRIGHT_BROWSERS_PATH ? { PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH } : {}),
+      ...(process.env.WECOM_DOC_NO_SANDBOX ? { WECOM_DOC_NO_SANDBOX: process.env.WECOM_DOC_NO_SANDBOX } : {}),
     },
   });
   return transport;

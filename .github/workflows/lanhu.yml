@@ -23,6 +23,7 @@ jobs:
       run:
         working-directory: servers/lanhu
     strategy:
+      fail-fast: false
       matrix:
         node: [22, 24]
     steps:

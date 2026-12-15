@@ -1,14 +1,17 @@
 import { chromium } from 'playwright';
 import { loadConfig } from '../src/config.js';
 
+// Hosted Ubuntu runners may restrict unprivileged Chromium sandboxes.
+// Opt out only when explicitly configured, or when testing as root.
+const noSandbox = process.getuid?.() === 0 || process.env.WECOM_DOC_NO_SANDBOX === 'true';
 export const testBrowserOptions = {
   headless: true,
   executablePath: process.env.WECOM_DOC_BROWSER_EXECUTABLE || undefined,
-  chromiumSandbox: process.getuid?.() !== 0,
+  chromiumSandbox: !noSandbox,
 };
 export const openBrowser = () => chromium.launch(testBrowserOptions);
 export function testConfig(profileDir: string) {
-  return { ...loadConfig({}), ...testBrowserOptions, noSandbox: process.getuid?.() === 0, profileDir, timeoutMs: 5000 };
+  return { ...loadConfig({}), ...testBrowserOptions, noSandbox, profileDir, timeoutMs: 5000 };
 }
 export const fixture = `<!doctype html><meta charset="utf-8"><title>测试文档</title>
 <style>body{margin:0}nav,aside{position:fixed}article{padding:20px}p{min-height:24px}</style>
