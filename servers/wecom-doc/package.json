@@ -1,0 +1,50 @@
+{
+  "name": "wecom-doc-mcp",
+  "version": "0.1.0",
+  "description": "Read WeCom documents through an isolated authenticated browser over MCP",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "wecom-doc-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/cli.js",
+    "login": "node dist/cli.js login",
+    "test": "npm run build && vitest run",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "playwright": "^1.58.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xujiehui/mcp.git",
+    "directory": "servers/wecom-doc"
+  },
+  "homepage": "https://github.com/xujiehui/mcp/tree/main/servers/wecom-doc#readme",
+  "bugs": {
+    "url": "https://github.com/xujiehui/mcp/issues"
+  }
+}

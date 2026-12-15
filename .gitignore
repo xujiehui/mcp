@@ -10,3 +10,7 @@ coverage/
 .DS_Store
 
 .lanhu/
+.wecom-doc-mcp/
+reports/
+playwright-report/
+test-results/

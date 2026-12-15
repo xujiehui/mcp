@@ -1,0 +1,32 @@
+name: WeCom Document MCP CI
+on:
+  push:
+    paths: ['servers/wecom-doc/**', '.github/workflows/wecom-doc.yml', 'LICENSE']
+  pull_request:
+    paths: ['servers/wecom-doc/**', '.github/workflows/wecom-doc.yml', 'LICENSE']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servers/wecom-doc
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: servers/wecom-doc/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm test
+      - run: node dist/cli.js --version
+      - run: node dist/cli.js --help
+      - run: npm pack --dry-run --ignore-scripts

@@ -1,0 +1,53 @@
+{
+  "name": "zentao-mcp",
+  "version": "0.1.0",
+  "description": "ZenTao REST API v1 tools over MCP",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "zentao-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs",
+    ".env.example",
+    "scripts/verify-live.mjs",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live-script": "node tests/verify-script.mjs",
+    "start": "node dist/cli.js",
+    "dev": "tsx src/cli.ts",
+    "verify:live": "node scripts/verify-live.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xujiehui/mcp.git",
+    "directory": "servers/zentao"
+  },
+  "homepage": "https://github.com/xujiehui/mcp/tree/main/servers/zentao#readme",
+  "bugs": {
+    "url": "https://github.com/xujiehui/mcp/issues"
+  }
+}

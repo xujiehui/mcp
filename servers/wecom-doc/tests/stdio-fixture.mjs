@@ -1,0 +1,25 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { BrowserReader } from '../dist/browser.js';
+import { WecomService } from '../dist/service.js';
+import { createServer } from '../dist/server.js';
+import { loadConfig } from '../dist/config.js';
+import { fixtureLaunch } from './fixture-browser.mjs';
+const profile = await mkdtemp(join(tmpdir(), 'wecom-stdio-test-'));
+const config = { ...loadConfig(), profileDir: profile, noSandbox: process.getuid?.() === 0 };
+const service = new WecomService(new BrowserReader(config, fixtureLaunch));
+const server = createServer(service);
+let closing = false;
+const stop = async () => {
+  if (closing) return;
+  closing = true;
+  await server.close(); await service.close(); await rm(profile, { recursive: true, force: true });
+};
+const transport = new StdioServerTransport();
+transport.onclose = () => { void stop(); };
+process.stdin.once('end', () => { void stop(); });
+await server.connect(transport);
+process.once('SIGTERM', () => { void stop(); });
+process.once('SIGINT', () => { void stop(); });
