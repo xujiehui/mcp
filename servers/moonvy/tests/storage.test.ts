@@ -64,8 +64,10 @@ describe('persistent assets and component mappings', () => {
   });
 
   it('applies reduced quotas during cleanup and discards records for missing blobs', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
     const config = fixtureConfig(directory), repository = new AssetRepository(config);
     const first = await repository.save(Buffer.from('aaaaaa'), 'application/octet-stream', '.bin', { name: 'a', nodeId: 'a', type: 'file', key: 'a' });
+    clock.mockReturnValue(2000);
     const second = await repository.save(Buffer.from('bbbbbb'), 'application/octet-stream', '.bin', { name: 'b', nodeId: 'b', type: 'file', key: 'b' });
     expect((await new AssetRepository({ ...config, assetMaxBytes: 6 }).prune()).bytes).toBe(6);
     await expect(repository.read(first.id)).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
