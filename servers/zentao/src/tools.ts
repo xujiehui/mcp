@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { ZentaoClient, type JsonObject } from './client.js';
 import { ZentaoError } from './errors.js';
+import { parseZentaoUrl } from './url.js';
+import { VERSION } from './version.js';
 
 export interface Tool {
   name: string;
@@ -70,7 +72,7 @@ export function createTools(client: ZentaoClient): Tool[] {
     const configuration = { baseUrlConfigured: !!client.config.apiBase, authMode: client.config.cookie ? 'cookie' : client.config.token ? 'token' : client.config.account && client.config.password ? 'accountPassword' : 'missing' };
     try {
       await client.request('products', { query: { page: 1, limit: 1 }, signal, collection: true });
-      return { ok: true, server: { name: 'zentao-mcp', version: '0.1.0' }, configuration, api: { version: 'v1', productsReadable: true }, instanceVersion: null };
+      return { ok: true, server: { name: 'zentao-mcp', version: VERSION }, configuration, api: { version: 'v1', productsReadable: true }, instanceVersion: null };
     } catch (error) {
       if (!(error instanceof ZentaoError)) throw error;
       return { ok: false, configuration, error: error.toJSON(), instanceVersion: null };
@@ -95,6 +97,27 @@ export function createTools(client: ZentaoClient): Tool[] {
     ['product', 'products', '产品'], ['project', 'projects', '项目'], ['execution', 'executions', '执行'],
     ['story', 'stories', '需求'], ['task', 'tasks', '任务'], ['bug', 'bugs', 'Bug'],
   ]) add(`get_${singular}`, `按 ID 读取${label}详情。`, z.object({ id }).strict(), true, ({ id }, signal) => client.request(`${plural}/${id}`, { signal }));
+  add('parse_url', '本地解析同一禅道站点的 index.php 测试用例网页链接，支持 HTML &amp; 分隔符。返回推荐的用例列表或详情工具及参数；不访问网页，不需要浏览器登录，不复用网页保存的搜索。',
+    z.object({ url: z.string().trim().min(1).max(8192) }).strict(), true, async ({ url }) => parseZentaoUrl(url, client.config.apiBase));
+  add('list_testcases', '分页读取执行、项目或产品的测试用例。至少提供一个范围，executionId 与 projectId 互斥；productId 可进一步筛选执行或项目。执行不支持 caseType，项目不支持 moduleId。列表不包含完整正文：按 ID 调用 zentao_get_testcase 读取前置条件、步骤和预期；按 nextPage 翻页。', z.object({
+    ...page, executionId: id.optional(), projectId: id.optional(), productId: id.optional(), status, order,
+    branch: z.union([z.number().int().nonnegative(), z.literal('all')]).optional(),
+    moduleId: id.optional(), caseType: text.optional(),
+  }).strict()
+    .refine(v => v.executionId !== undefined || v.projectId !== undefined || v.productId !== undefined, 'executionId, projectId or productId is required')
+    .refine(v => v.executionId === undefined || v.projectId === undefined, 'executionId and projectId are mutually exclusive')
+    .refine(v => v.executionId === undefined || v.caseType === undefined, 'execution testcase lists do not support caseType')
+    .refine(v => v.projectId === undefined || v.moduleId === undefined, 'project testcase lists do not support moduleId'), true,
+    async ({ executionId, projectId, productId, moduleId, ...query }, signal) => {
+      const scope = executionId ? `executions/${executionId}` : projectId ? `projects/${projectId}` : `products/${productId}`;
+      const data = await client.request(`${scope}/testcases`, {
+        query: { ...query, module: moduleId, ...((executionId || projectId) && productId ? { product: productId } : {}) }, signal, collection: true,
+      });
+      return paged(data, executionId || projectId ? 'cases' : 'testcases', query);
+    });
+  add('get_testcase', '按 ID 读取测试用例正文，保留前置条件 precondition、步骤 steps（desc）和预期 expect 等全部上游字段。可选 version 指定用例版本，0 或不传表示当前版本；无需浏览器访问网页。',
+    z.object({ id, version: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() }).strict(), true,
+    ({ id, version }, signal) => client.request(`testcases/${id}`, { query: { version }, signal }));
   add('list_users', '分页查询用户账号及显示姓名，写入 assignedTo 使用 account。', z.object({ ...page, order, browse: z.enum(['inside', 'outside', 'all']).optional() }).strict(), true, async (query, signal) =>
     paged(await client.request('users', { query, signal, collection: true }), 'users', query));
   add('list_modules', '查询模块并展开为平面列表后本地分页。task 的 objectId 为执行 ID，其他类型为产品 ID。上游一次返回完整模块树。', z.object({ ...page, objectId: id, type: z.enum(['story', 'task', 'bug', 'product']) }).strict(), true, async ({ objectId, type, ...paging }, signal) => {

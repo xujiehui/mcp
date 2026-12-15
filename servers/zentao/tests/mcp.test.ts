@@ -36,6 +36,8 @@ describe('official MCP SDK interoperability', () => {
       if (path === 'products') { res.end(JSON.stringify({ products: [{ id: 2, name: '测试产品' }], page: 1, limit: Number(url.searchParams.get('limit')), total: 1 })); return; }
       if (path === 'tasks/5') { res.end(JSON.stringify({ id: 5, name: '测试任务', status: 'wait' })); return; }
       if (path === 'executions/137/bugs') { res.end(JSON.stringify({ bugs: [{ id: 8, execution: 137, title: '执行中的 Bug' }], page: 1, limit: 20, total: 1 })); return; }
+      if (path === 'executions/4/testcases') { res.end(JSON.stringify({ cases: [{ id: 9, title: '合成用例' }], page: 1, limit: 20, total: 1 })); return; }
+      if (path === 'testcases/9') { res.end(JSON.stringify({ id: 9, precondition: '已登录', steps: [{ desc: '打开页面', expect: '显示内容', type: 'step' }] })); return; }
       res.writeHead(404).end(JSON.stringify({ error: 'Not found' }));
     });
     const base = await listen(backend);
@@ -71,7 +73,7 @@ describe('official MCP SDK interoperability', () => {
   it('discovers read and write tools with matching schemas and annotations on both transports', async () => {
     const lists = await Promise.all(clients.map(c => c.listTools()));
     for (const list of lists) expect(list).toEqual(lists[0]);
-    expect(lists[0].tools).toHaveLength(30);
+    expect(lists[0].tools).toHaveLength(33);
     expect(lists[0].tools.find(t => t.name === 'zentao_get_task')?.annotations?.readOnlyHint).toBe(true);
     expect(lists[0].tools.find(t => t.name === 'zentao_create_task')?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: false });
     expect(lists[0].tools.some(t => /delete|request|http/.test(t.name))).toBe(false);
@@ -93,6 +95,26 @@ describe('official MCP SDK interoperability', () => {
       const result = await client.callTool({ name: 'zentao_diagnose', arguments: {} });
       expect(result.structuredContent).toMatchObject({ ok: true, configuration: { authMode: index < 2 ? 'token' : 'cookie' } });
       expect(JSON.stringify(result)).not.toMatch(/fixture-token|fixture-session-cookie/);
+    }
+  });
+
+  it('resolves a browser link, lists cases and reads full steps on all four clients', async () => {
+    for (const client of clients) {
+      const before = requests.length;
+      const parsed = await client.callTool({ name: 'zentao_parse_url', arguments: { url: `http://127.0.0.1:${(backend.address() as { port: number }).port}/zentao/index.php?m=execution&amp;f=testcase&amp;executionID=4` } });
+      expect(parsed.isError).not.toBe(true);
+      expect(parsed.structuredContent).toMatchObject({ tool: 'zentao_list_testcases', arguments: { executionId: 4 } });
+      expect(requests).toHaveLength(before);
+      const listed = await client.callTool({ name: 'zentao_list_testcases', arguments: { executionId: 4 } });
+      expect(listed.structuredContent).toMatchObject({ items: [{ id: 9 }], nextPage: null });
+      const detail = await client.callTool({ name: 'zentao_get_testcase', arguments: { id: 9 } });
+      expect(detail.isError).not.toBe(true);
+      expect(detail.structuredContent).toMatchObject({ precondition: '已登录', steps: [{ desc: '打开页面', expect: '显示内容' }] });
+      expect(JSON.parse((detail.content as { text: string }[])[0].text)).toEqual(detail.structuredContent);
+      expect(requests).toHaveLength(before + 2);
+      const invalid = await client.callTool({ name: 'zentao_list_testcases', arguments: { executionId: 4, caseType: 'feature' } });
+      expect(invalid.isError).toBe(true);
+      expect(requests).toHaveLength(before + 2);
     }
   });
 

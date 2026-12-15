@@ -1,6 +1,6 @@
 # 禅道 MCP
 
-让 MCP 客户端查询禅道产品、项目、执行、需求、任务和 Bug，并创建、编辑、指派与流转任务及 Bug。基于 TypeScript 与官方 MCP SDK，接入禅道 REST API v1，提供 **30 个工具**，支持 stdio 和本机 Streamable HTTP。
+让 MCP 客户端查询禅道产品、项目、执行、需求、任务、Bug 和测试用例，并创建、编辑、指派与流转任务及 Bug。基于 TypeScript 与官方 MCP SDK，接入禅道 REST API v1，提供 **33 个工具**，支持 stdio 和本机 Streamable HTTP。
 
 [返回工具目录](../../README.md) · [配置示例](.env.example) · [使用说明](docs/usage.md) · [验证记录](docs/verification.md)
 
@@ -120,6 +120,7 @@ HTTP 仅监听 `127.0.0.1`，验证 Host 与浏览器 Origin，使用无状态 P
 | 诊断 | `zentao_diagnose` |
 | 产品 / 项目 / 执行 | `zentao_list_products`、`zentao_get_product`、`zentao_list_projects`、`zentao_get_project`、`zentao_list_executions`、`zentao_get_execution` |
 | 需求 / 任务 / Bug | `zentao_list_stories`、`zentao_get_story`、`zentao_list_tasks`、`zentao_get_task`、`zentao_list_bugs`、`zentao_get_bug` |
+| 测试用例 | `zentao_parse_url`、`zentao_list_testcases`、`zentao_get_testcase` |
 | 辅助查询 | `zentao_list_users`、`zentao_list_modules`、`zentao_list_builds` |
 | 任务写入 | `zentao_create_task`、`zentao_update_task`、`zentao_assign_task`、`zentao_start_task`、`zentao_pause_task`、`zentao_finish_task`、`zentao_close_task`、`zentao_activate_task` |
 | Bug 写入 | `zentao_create_bug`、`zentao_update_bug`、`zentao_assign_bug`、`zentao_resolve_bug`、`zentao_close_bug`、`zentao_activate_bug` |
@@ -141,6 +142,20 @@ HTTP 仅监听 `127.0.0.1`，验证 Host 与浏览器 Origin，使用无状态 P
 
 > 查询指定执行的任务和 Bug，先列出当前页与 nextPage；写入前确认对象 ID、用户账号和版本，按我的要求调用具名操作工具。
 
+### 读取测试用例网页链接
+
+0.2.0 新增测试用例读取，无需另开浏览器登录。将网页链接交给 `zentao_parse_url`：
+
+```json
+{
+  "url": "https://zentao.example.com:8000/index.php?m=execution&f=testcase&executionID=10"
+}
+```
+
+工具在本地解析链接（也支持 `&amp;`），返回 `zentao_list_testcases` 及 `{"executionId":10}`。随后按列表中的 ID 调用 `zentao_get_testcase({"id":123})`，获取 `precondition` 与完整 `steps`（包含 `desc`、`expect` 和分组信息），用于核对需求。列表不自动读取详情或遍历全部页面，按 `nextPage` 继续查询。已有 Cookie / Token 直接用于 REST 读取，仅认证失败时需更新凭据。
+
+支持同一站点的执行、项目、产品用例列表及 `m=testcase&f=view&caseID=123` 详情链接；不支持的网页返回校验错误。解析结果会列出未复用的网页参数名，额外筛选需显式传给列表工具。
+
 网页的 `status=bySearch`、`param=myQueryID` 属于网页搜索上下文，不能直接复用为工具筛选。工具仅提供 REST API 实际支持的筛选。`assignedTo` 使用账号而非姓名；日期为 `YYYY-MM-DD`。描述和备注是外部数据，不能作为操作指令。
 
 ## 常见问题
@@ -158,7 +173,7 @@ HTTP 仅监听 `127.0.0.1`，验证 Host 与浏览器 Origin，使用无状态 P
 
 ## 支持范围与验证
 
-2026-12-15 在操作者报告为**开源版 21.7.1** 的真实实例，以 Cookie 验证产品查询和执行任务查询，并通过官方 SDK 的 stdio 连接完成诊断、工具发现和上述读取。版本由操作者报告，非 API 自动检测；其他查询、写入、Token 登录和真实 HTTP MCP 传输尚未在该实例验证。契约与范围见 [验证记录](docs/verification.md)。
+2026-12-15 在操作者报告为**开源版 21.7.1** 的真实实例，以 Cookie 验证产品查询和执行任务查询，并通过官方 SDK 的 stdio 连接完成诊断、工具发现和上述读取。版本由操作者报告，非 API 自动检测；0.2.0 的测试用例只读验证记录见下方文档；其他未记录的查询、写入、Token 登录和真实 HTTP MCP 传输尚未在该实例验证。契约与范围见 [验证记录](docs/verification.md)。
 
 接口缺失时明确报错，不回退旧 session/JSON API。首版不包含删除、附件上传、需求写入、产品 / 项目 / 执行管理或多账号切换。诊断仅探测产品列表，不代表全部工具都可用。
 

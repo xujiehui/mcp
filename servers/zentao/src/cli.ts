@@ -6,13 +6,14 @@ import { loadConfig } from './config.js';
 import { ZentaoClient } from './client.js';
 import { createServer } from './server.js';
 import { createHttpApp } from './http.js';
+import { VERSION } from './version.js';
 
 dotenv({ quiet: true, path: process.env.DOTENV_CONFIG_PATH || '.env' });
 
 async function main() {
   const { values } = parseArgs({ options: { transport: { type: 'string', default: 'stdio' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } } });
   if (values.help) { console.log('zentao-mcp [--transport stdio|http]\nHTTP: http://127.0.0.1:3335/mcp (ZENTAO_PORT overrides port)\nConfig: ZENTAO_BASE_URL; ZENTAO_COOKIE, ZENTAO_TOKEN or ZENTAO_ACCOUNT + ZENTAO_PASSWORD.'); return; }
-  if (values.version) { console.log('0.1.0'); return; }
+  if (values.version) { console.log(VERSION); return; }
   if (!['stdio', 'http'].includes(values.transport!)) throw new Error('Invalid transport.');
   const config = loadConfig();
   const client = new ZentaoClient(config);

@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | [Moonvy MCP](servers/moonvy/) | 读取月维设计稿、样式、变量、截图和素材，支持组件映射与版本差异 | stdio、本机 Streamable HTTP | [安装与使用](servers/moonvy/README.md) |
 | [蓝湖 MCP](servers/lanhu/) | 读取蓝湖设计稿、源样式、Token、截图和素材，支持本机组件映射与快照差异 | stdio、本机 Streamable HTTP | [安装与使用](servers/lanhu/README.md) |
-| [禅道 MCP](servers/zentao/) | 查询产品、项目、执行、需求、任务和 Bug，支持任务及 Bug 日常写入 | stdio、本机 Streamable HTTP | [安装与使用](servers/zentao/README.md) |
+| [禅道 MCP](servers/zentao/) | 查询产品、项目、执行、需求、任务、Bug 和测试用例，支持任务及 Bug 日常写入 | stdio、本机 Streamable HTTP | [安装与使用](servers/zentao/README.md) |
 | [企业微信文档 MCP](servers/wecom-doc/) | 使用独立浏览器登录态读取 DOM / Melo 画布普通文档，支持 Markdown、纯文本、快照分页和托管台远程扫码 | stdio、本机 Streamable HTTP | [安装与使用](servers/wecom-doc/README.md) |
 
 四个服务均可按配套托管台约定通过网关提供远程 HTTPS MCP，见 [托管配置](docs/hosting.md)。托管台及运行镜像需另行部署，不包含在本仓库。

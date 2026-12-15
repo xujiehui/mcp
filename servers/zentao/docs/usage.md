@@ -14,6 +14,9 @@
 | `zentao_list_tasks` | 必填 `executionId`，可选 `status`、`order` |
 | `zentao_list_bugs` | `productId`、`executionId` 至少一个；按执行查询时可用 `productId` 进一步筛选；可选 `status`、`branch`、`order` |
 | `zentao_get_product`、`zentao_get_project`、`zentao_get_execution`、`zentao_get_story`、`zentao_get_task`、`zentao_get_bug` | 六个独立工具，均传 `{ "id": 123 }` |
+| `zentao_parse_url` | `url`；本地解析同站点用例列表和详情网页，返回推荐工具和参数，兼容 `&amp;`；不抓取网页、不回显任意 query 值 |
+| `zentao_list_testcases` | 至少提供 `executionId`、`projectId`、`productId` 之一；执行与项目互斥，产品可进一步筛选；可选 `status`、`branch`、`order`、`moduleId`（执行/产品）、`caseType`（项目/产品） |
+| `zentao_get_testcase` | `id`、可选 `version`（0 或不传为当前）；返回前置条件、完整步骤和预期等上游字段 |
 | `zentao_list_users` | 查询 `account`、`realname`；可选 `browse`、`order` |
 | `zentao_list_modules` | `type: story/task/bug/product`、`objectId`；task 使用执行 ID，其他使用产品 ID |
 | `zentao_list_builds` | `projectId`；查询版本 ID，Bug 也可使用 `trunk` |
@@ -38,6 +41,14 @@
 `status` 是各接口的浏览分类，并非所有模块都支持相同值：例如需求默认 `unclosed`，任务常用 `all`、`wait`、`doing`、`done`。筛选值、任务类型、Bug 类型和解决方案最终由实例配置及上游校验。工具不模拟未获 API 支持的全文搜索或指派筛选。
 
 `assignedTo` 使用账号而非显示姓名。ID 使用正整数；日期使用 `YYYY-MM-DD`，时间使用实例时区的 `YYYY-MM-DD HH:mm:ss`。`openedBuild` 是数字版本 ID 或 `"trunk"` 的数组。创建任务估算默认 0，任务优先级和 Bug 优先级／严重程度默认 3。首版只支持单人任务的创建和激活，多人任务请在禅道处理。
+
+### 测试用例读取
+
+对执行用例网页先调用 `zentao_parse_url`，再调用返回的列表工具；也可直接调用 `zentao_list_testcases({"executionId":10,"page":1,"limit":20})`。项目或产品分别使用 `projectId`、`productId`。执行范围不接受 `caseType`，项目范围不接受 `moduleId`，避免上游静默忽略筛选。
+
+列表仅返回摘要，用例正文需逐项调用 `zentao_get_testcase({"id":123})`。返回值保留 `precondition` 和 `steps` 的 `desc/expect/type/parent` 等全部字段，不合并分组、不丢弃富文本。可用 `version` 读取特定用例版本。读取使用已有服务凭据，不需要浏览器登录；认证错误通过 MCP 明确返回。
+
+网页链接必须匹配配置站点的 origin（含端口）与部署子路径。解析器仅处理 `index.php?m=execution|project|product&f=testcase`、`m=testcase&f=browse` 和 `m=testcase&f=view`；不获取网页，不处理保存的 `bySearch` 查询。其他网页参数仅报告名称，未传给 API。
 
 ### 使用示例
 
